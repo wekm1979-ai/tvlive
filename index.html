@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TV LIVE +</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
+body{background:#0a0a0a;color:#fff}
+.araby-header{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 4%;background:#111;position:sticky;top:0;z-index:100;border-bottom:2px solid #7B2FFF}
+.araby-logo{font-size:28px;font-weight:900}.araby-logo span{color:#00C4FF}
+.araby-nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.araby-nav a{color:#fff;text-decoration:none;font-weight:700;cursor:pointer}
+.araby-nav a.active{color:#00C4FF}
+.araby-btn{background:#7B2FFF;color:#fff;padding:8px 14px;border-radius:20px;border:none;cursor:pointer;font-weight:900}
+.araby-container{padding:30px 4%;max-width:1600px;margin:0 auto;display:none}
+.araby-container.active{display:block}
+.araby-section-title{font-size:24px;font-weight:900;margin-bottom:20px}
+.araby-slider{display:flex;gap:15px;overflow-x:auto;padding-bottom:10px}
+.araby-card{background:#141414;border-radius:8px;overflow:hidden;cursor:pointer;min-width:220px;position:relative}
+.araby-card img{width:100%;height:320px;object-fit:cover}
+.araby-card-info{padding:10px;position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.content-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+.player-wrapper{width:100%;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
+.player-wrapper video{width:100%;height:100%;background:#000}
+.list-box{background:#141414;border-radius:12px;padding:15px;max-height:500px;overflow-y:auto}
+.content-item{display:flex;gap:10px;background:#1f1f1f;padding:8px;border-radius:8px;cursor:pointer;margin-bottom:10px;align-items:center}
+.content-item.active{background:#7B2FFF}
+.content-item img{width:60px;height:80px;object-fit:cover;border-radius:6px}
+.araby-channel{background:#1f1f1f;padding:12px;border-radius:8px;cursor:pointer;font-weight:700;margin-bottom:10px}
+.araby-channel.active{background:#7B2FFF}
+.lock-screen{text-align:center;margin:50px auto;padding:30px;background:#141414;border-radius:15px;max-width:400px;border:2px solid #7B2FFF}
+.lock-screen input{width:80%;padding:12px;margin:15px 0;border:none;border-radius:8px;background:#0a0a0a;color:#fff;text-align:center}
+.lock-screen button{padding:12px 25px;border:none;background:#00C4FF;color:#fff;border-radius:8px;cursor:pointer;font-weight:900}
+.locked-content{display:none}
+@media(max-width:1024px){.content-layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="araby-header">
+<div class="araby-logo"><span>TV LIVE +</span></div>
+<nav class="araby-nav" id="mainNav"></nav>
+<div><button class="araby-btn" onclick="toggleTheme()">🌙</button> <button class="araby-btn" id="langBtn" onclick="toggleLang()">EN</button> <button class="araby-btn" id="installBtn" style="display:none;background:#00C4FF">📥 نزل التطبيق</button></div>
+</div>
+<div class="araby-container active" id="home"><h2 class="araby-section-title">🔥 الاكثر مشاهدة</h2><div class="araby-slider" id="homeSlider"></div></div>
+<div class="araby-container" id="series"><h2 class="araby-section-title">📺 مسلسلات</h2><div class="lock-screen" id="series-lock"><h2>🔒 محتوى للمشتركين فقط</h2><p>دخل كلمة السر</p><input id="series-password" placeholder="كلمة السر" type="password"/><br/><button onclick="unlockSection('series')">دخول</button><p id="series-error" style="display:none">كلمة السر غلط!</p></div><div class="locked-content" id="series-content"><div class="content-layout"><div><div class="player-wrapper"><video autoplay controls id="series-player" playsinline></video></div></div><div class="list-box"><div>📺 قائمة المسلسلات</div><div id="seriesList"></div></div></div></div></div>
+<div class="araby-container" id="movies"><h2 class="araby-section-title">🎬 افلام</h2><div class="lock-screen" id="movies-lock"><h2>🔒 محتوى للمشتركين فقط</h2><p>دخل كلمة السر</p><input id="movies-password" placeholder="كلمة السر" type="password"/><br/><button onclick="unlockSection('movies')">دخول</button><p id="movies-error" style="display:none">كلمة السر غلط!</p></div><div class="locked-content" id="movies-content"><div class="content-layout"><div><div class="player-wrapper"><video autoplay controls id="movie-player" playsinline></video></div></div><div class="list-box"><div>📽️ قائمة الافلام</div><div id="moviesList"></div></div></div></div></div>
+<div class="araby-container" id="live"><h2 class="araby-section-title">📡 البث المباشر</h2><div class="lock-screen" id="live-lock"><h2>🔒 البث المباشر للمشتركين فقط</h2><p>دخل كلمة السر</p><input id="live-password" placeholder="كلمة السر" type="password"/><br/><button onclick="unlockSection('live')">دخول</button><p id="live-error" style="display:none">كلمة السر غلط!</p></div><div class="locked-content" id="live-content"><div class="content-layout"><div><div class="player-wrapper"><video autoplay controls id="araby-player" playsinline></video></div></div><div class="list-box"><div>📺 القنوات</div><div id="channelsList"></div></div></div></div></div>
+<div class="araby-container" id="more"><h2 class="araby-section-title">المزيد</h2><p>قريباً...</p></div>
+<script>
+const SECRET_PASSWORD = "";
+let lang = 'ar';
+const IMG = "https://picsum.photos/400/600?random=";
+const menuItems = [{id:"home",ar:"الرئيسية",en:"Home"},{id:"series",ar:"مسلسلات",en:"Series"},{id:"movies",ar:"أفلام",en:"Movies"},{id:"live",ar:"بث مباشر",en:"Live TV"},{id:"more",ar:"المزيد",en:"More"}];
+const series = [{title_ar:"4 المداح",title_en:"Al Maddah 4",img:IMG+"1",url:"https://www.w3schools.com/html/mov_bbb.mp4"},{title_ar:"3 العدد كامل",title_en:"Kamel El Adad 3",img:IMG+"2",url:"https://www.w3schools.com/html/movie.mp4"}];
+const movies = [{title_ar:"Big Buck Bunny",title_en:"Big Buck Bunny",img:IMG+"11",url:"https://www.w3schools.com/html/mov_bbb.mp4"},{title_ar:"Bear",title_en:"Bear",img:IMG+"12",url:"https://www.w3schools.com/html/movie.mp4"}];
+const channels = [{name_ar:"الجزيرة",name_en:"Al Jazeera",url:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8"},{name_ar:"الجزيرة مباشر",name_en:"Al Jazeera Mubasher",url:"https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"},{name_ar:"فرانس 24 عربي",name_en:"France 24 Arabic",url:"https://live.france24.com/hls/live/2034219-b/FR24_AR_HI_HLS/master.m3u8"}];
+function unlockSection(s){const p=document.getElementById(s+'-password').value;if(p===SECRET_PASSWORD){document.getElementById(s+'-lock').style.display='none';document.getElementById(s+'-content').style.display='block';localStorage.setItem(s+'Unlocked','true');if(s=='series')playSeries(series[0].url,0);if(s=='movies')playMovie(movies[0].url,0);if(s=='live')playStream(channels[0].url,0);}else{document.getElementById(s+'-error').style.display='block';}}
+function buildMenu(){const nav=document.getElementById('mainNav');nav.innerHTML='';menuItems.forEach(item=>{nav.innerHTML+='<a class="araby-nav-link" data-tab="'+item.id+'">'+(lang=='ar'?item.ar:item.en)+'</a>';});document.querySelectorAll('.araby-nav-link').forEach(link=>{link.onclick=()=>{document.querySelectorAll('.araby-container').forEach(c=>c.classList.remove('active'));document.querySelectorAll('.araby-nav-link').forEach(l=>l.classList.remove('active'));document.getElementById(link.dataset.tab).classList.add('active');link.classList.add('active');}});}
+function render(){buildMenu();const h=document.getElementById('homeSlider');h.innerHTML='';series.concat(movies).forEach(item=>{h.innerHTML+='<div class="araby-card"><img src="'+item.img+'"/><div class="araby-card-info">'+(lang=='ar'?item.title_ar:item.title_en)+'</div></div>';});const sl=document.getElementById('seriesList');sl.innerHTML='';series.forEach((s,i)=>{sl.innerHTML+='<div class="content-item" onclick="playSeries(\''+s.url+'\','+i+')"><img src="'+s.img+'"/><div>'+(lang=='ar'?s.title_ar:s.title_en)+'</div></div>';});const ml=document.getElementById('moviesList');ml.innerHTML='';movies.forEach((m,i)=>{ml.innerHTML+='<div class="content-item" onclick="playMovie(\''+m.url+'\','+i+')"><img src="'+m.img+'"/><div>'+(lang=='ar'?m.title_ar:m.title_en)+'</div></div>';});const cl=document.getElementById('channelsList');cl.innerHTML='';channels.forEach((ch,i)=>{cl.innerHTML+='<div class="araby-channel" onclick="playStream(\''+ch.url+'\','+i+')">'+(lang=='ar'?ch.name_ar:ch.name_en)+'</div>';});if(localStorage.getItem('seriesUnlocked')==='true'){document.getElementById('series-lock').style.display='none';document.getElementById('series-content').style.display='block';}if(localStorage.getItem('moviesUnlocked')==='true'){document.getElementById('movies-lock').style.display='none';document.getElementById('movies-content').style.display='block';}if(localStorage.getItem('liveUnlocked')==='true'){document.getElementById('live-lock').style.display='none';document.getElementById('live-content').style.display='block';playStream(channels[0].url,0);}}
+function playWithHls(video,url){if(video.hls){video.hls.destroy();video.hls=null;}if(window.Hls && Hls.isSupported() && url.includes('.m3u8')){const hls=new Hls();video.hls=hls;hls.loadSource(url);hls.attachMedia(video);hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));}else{video.src=url;video.play().catch(()=>{});}}
+function playStream(url,i){const v=document.getElementById('araby-player');document.querySelectorAll('.araby-channel').forEach(c=>c.classList.remove('active'));document.querySelectorAll('.araby-channel')[i].classList.add('active');playWithHls(v,url);}
+function playMovie(url,i){const v=document.getElementById('movie-player');document.querySelectorAll('#moviesList .content-item').forEach(m=>m.classList.remove('active'));document.querySelectorAll('#moviesList .content-item')[i].classList.add('active');playWithHls(v,url);}
+function playSeries(url,i){const v=document.getElementById('series-player');document.querySelectorAll('#seriesList .content-item').forEach(s=>s.classList.remove('active'));document.querySelectorAll('#seriesList .content-item')[i].classList.add('active');playWithHls(v,url);}
+function toggleLang(){lang=lang=='ar'?'en':'ar';document.body.dir=lang=='ar'?'rtl':'ltr';document.getElementById('langBtn').innerText=lang=='ar'?'EN':'AR';render();}
+function toggleTheme(){document.body.style.background=document.body.style.background=='rgb(245, 245, 245)'?'#0a0a0a':'#f5f5f5';document.body.style.color=document.body.style.color=='rgb(17, 17, 17)'?'#fff':'#111';}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='inline-block';});
+document.getElementById('installBtn').onclick=()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;});}};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+render();
+</script>
+</body>
+</html>
