@@ -12,11 +12,17 @@
 body{background:#0a0a0a;color:#fff}
 .araby-header{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 4%;background:#111;position:sticky;top:0;z-index:100;border-bottom:2px solid #7B2FFF}
 .araby-logo{font-size:28px;font-weight:900}.araby-logo span{color:#00C4FF}
-.araby-nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.araby-nav{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
 .araby-nav a{color:#fff;text-decoration:none;font-weight:700;cursor:pointer}
-.araby-btn{background:#7B2FFF;color:#fff;padding:8px 14px;border-radius:20px;border:none;cursor:pointer;font-weight:900}
+.araby-btn{background:#7B2FFF;color:#fff;padding:10px 16px;border-radius:20px;border:none;cursor:pointer;font-weight:900}
 .araby-container{padding:30px 4%;max-width:1600px;margin:0 auto;display:none}
 .araby-container.active{display:block}
+.hero{text-align:center;padding:40px 0}
+.hero h1{font-size:42px}.hero h1 span{color:#00C4FF}
+.hero p{color:#aaa;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px;margin-top:25px}
+.card{background:#1a1a1a;border-radius:12px;padding:20px;text-align:center;cursor:pointer;font-weight:800}
+.card:hover{background:#7B2FFF}
 .content-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
 .player-wrapper{width:100%;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
 .player-wrapper video{width:100%;height:100%;background:#000}
@@ -31,17 +37,22 @@ body{background:#0a0a0a;color:#fff}
 </style>
 </head>
 <body>
-<div class="araby-header"><div class="araby-logo"><span>TV LIVE +</span></div><nav class="araby-nav"><a onclick="show('home')">الرئيسية</a><a onclick="show('live')">بث مباشر</a></nav></div>
-<div class="araby-container active" id="home"><h2>🔥 TV LIVE +</h2><p>كبس بث مباشر فوق</p></div>
+<div class="araby-header"><div class="araby-logo"><span>TV LIVE +</span></div><nav class="araby-nav"><a onclick="show('home')">الرئيسية</a><a onclick="show('live')">بث مباشر</a><button class="araby-btn" id="installBtn" onclick="installApp()">📥 تثبيت التطبيق</button></nav></div>
+<div class="araby-container active" id="home"><div class="hero"><h1>🔥 <span>TV LIVE +</span></h1><p>كبس على أي قناة لتشغيلها، أو كبس بث مباشر فوق</p><button class="araby-btn" onclick="show('live')" style="margin-top:20px;padding:14px 30px;font-size:18px">▶ شاهد الآن</button></div><div class="grid" id="homeGrid"></div></div>
 <div class="araby-container" id="live"><h2>📡 البث المباشر</h2><div class="lock-screen" id="live-lock"><h2>🔒 البث المباشر</h2><p>دخل كلمة السر - اتركها فاضية وكبس دخول</p><input id="live-password" placeholder="كلمة السر" type="password"/><br/><button onclick="unlockSection('live')">دخول</button><p id="live-error" style="display:none">كلمة السر غلط!</p></div><div class="locked-content" id="live-content"><div class="content-layout"><div><div class="player-wrapper"><video autoplay controls id="araby-player" playsinline></video></div></div><div class="list-box"><div>📺 القنوات</div><div id="channelsList"></div></div></div></div></div>
 <script>
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block';});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;});}else{alert('من المتصفح: كبس على الثلاث نقاط فوق، وبعدين تثبيت التطبيق / Add to Home Screen');}}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
 const SECRET_PASSWORD = "";
-const channels = [{name_ar:"الجزيرة",name_en:"Al Jazeera",url:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8"},{name_ar:"الجزيرة مباشر",name_en:"Al Jazeera Mubasher",url:"https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"},{name_ar:"فرانس 24 عربي",name_en:"France 24 Arabic",url:"https://live.france24.com/hls/live/2034219-b/FR24_AR_HI_HLS/master.m3u8"},{name_ar:"TRT عربي",name_en:"TRT Arabi",url:"https://tv-trtarabi.medya.trtmobile.com/master.m3u8"},{name_ar:"سكاي نيوز عربية",name_en:"Sky News Arabia",url:"https://stream.skynewsarabia.com/hls/sna.m3u8"},{name_ar:"beIN SPORTS 1",name_en:"beIN SPORTS 1",url:""},{name_ar:"beIN SPORTS 2",name_en:"beIN SPORTS 2",url:""},{name_ar:"beIN SPORTS 3",name_en:"beIN SPORTS 3",url:""},{name_ar:"beIN SPORTS 4",name_en:"beIN SPORTS 4",url:""},{name_ar:"beIN SPORTS 5",name_en:"beIN SPORTS 5",url:""}];
+const channels = [{name_ar:"الجزيرة",url:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8"},{name_ar:"الجزيرة مباشر",url:"https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"},{name_ar:"فرانس 24 عربي",url:"https://live.france24.com/hls/live/2034219-b/FR24_AR_HI_HLS/master.m3u8"},{name_ar:"TRT عربي",url:"https://tv-trtarabi.medya.trtmobile.com/master.m3u8"},{name_ar:"سكاي نيوز عربية",url:"https://stream.skynewsarabia.com/hls/sna.m3u8"},{name_ar:"beIN SPORTS 1",url:""},{name_ar:"beIN SPORTS 2",url:""},{name_ar:"beIN SPORTS 3",url:""},{name_ar:"beIN SPORTS 4",url:""},{name_ar:"beIN SPORTS 5",url:""}];
 function show(id){document.querySelectorAll('.araby-container').forEach(c=>c.classList.remove('active'));document.getElementById(id).classList.add('active');}
 function unlockSection(s){const p=document.getElementById(s+'-password').value;if(p===SECRET_PASSWORD){document.getElementById(s+'-lock').style.display='none';document.getElementById(s+'-content').style.display='block';playStream(channels[0].url,0);}else{document.getElementById(s+'-error').style.display='block';}}
 function playWithHls(video,url){if(!url){alert('هاي القناة بدها رابط اشتراك رسمي');return;}if(video.hls){video.hls.destroy();video.hls=null;}if(window.Hls && Hls.isSupported() && url.includes('.m3u8')){const hls=new Hls();video.hls=hls;hls.loadSource(url);hls.attachMedia(video);hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));}else{video.src=url;video.play().catch(()=>{});}}
-function playStream(url,i){const v=document.getElementById('araby-player');document.querySelectorAll('.araby-channel').forEach(c=>c.classList.remove('active'));document.querySelectorAll('.araby-channel')[i].classList.add('active');playWithHls(v,url);}
-const cl=document.getElementById('channelsList');channels.forEach((ch,i)=>{cl.innerHTML+='<div class="araby-channel" onclick="playStream(\''+ch.url+'\','+i+')">'+ch.name_ar+'</div>';});
+function playStream(url,i){show('live');const v=document.getElementById('araby-player');document.querySelectorAll('.araby-channel').forEach(c=>c.classList.remove('active'));if(document.querySelectorAll('.araby-channel')[i])document.querySelectorAll('.araby-channel')[i].classList.add('active');playWithHls(v,url);}
+const cl=document.getElementById('channelsList');const hg=document.getElementById('homeGrid');
+channels.forEach((ch,i)=>{cl.innerHTML+='<div class="araby-channel" onclick="playStream(\''+ch.url+'\','+i+')">'+ch.name_ar+'</div>';hg.innerHTML+='<div class="card" onclick="playStream(\''+ch.url+'\','+i+')">📺<br>'+ch.name_ar+'</div>';});
 </script>
 </body>
 </html>
