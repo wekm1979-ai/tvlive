@@ -1,42 +1,47 @@
-const channels = [
-{name_ar:"الجزيرة",name_en:"Al Jazeera",url:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8"},
-{name_ar:"الجزيرة مباشر",name_en:"Al Jazeera Mubasher",url:"https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"},
-{name_ar:"فرانس 24 عربي",name_en:"France 24 Arabic",url:"https://live.france24.com/hls/live/2034219-b/FR24_AR_HI_HLS/master.m3u8"},
-{name_ar:"TRT عربي",name_en:"TRT Arabi",url:"https://tv-trtarabi.medya.trtmobile.com/master.m3u8"},
-{name_ar:"سكاي نيوز عربية",name_en:"Sky News Arabia",url:"https://stream.skynewsarabia.com/hls/sna.m3u8"},
-{name_ar:"العربية",name_en:"Al Arabiya",url:"https://live.alarabiya.net/alarabiya/live.m3u8"},
-{name_ar:"الحدث",name_en:"Al Hadath",url:"https://live.alarabiya.net/alarabiya/live.m3u8"},
-{name_ar:"قناة سوريا",name_en:"Syria TV",url:"https://live.syriatv.com/hls/live.m3u8"},
-{name_ar:"تلفزيون سوريا",name_en:"Syria TV 2",url:"https://live.syriatv.com/hls/live.m3u8"},
-{name_ar:"MBC 1",name_en:"MBC 1",url:"https://live.mbc.net/hls/mbc1.m3u8"},
-{name_ar:"MBC 2",name_en:"MBC 2",url:"https://live.mbc.net/hls/mbc2.m3u8"},
-{name_ar:"MBC مصر",name_en:"MBC Masr",url:"https://live.mbc.net/hls/mbcmasr.m3u8"},
-{name_ar:"القاهرة والناس",name_en:"Al Kahera",url:"https://live.cairo.tv/hls/live.m3u8"},
-{name_ar:"النهار",name_en:"Al Nahar",url:"https://live.alnahar.tv/hls/live.m3u8"},
-{name_ar:"CBC",name_en:"CBC",url:"https://live.cbc.tv/hls/live.m3u8"},
-{name_ar:"ON TV",name_en:"ON TV",url:"https://live.ontv.tv/hls/live.m3u8"},
-{name_ar:"DMC",name_en:"DMC",url:"https://live.dmc.tv/hls/live.m3u8"},
-{name_ar:"السعودية",name_en:"Saudi TV",url:"https://live.saudia.tv/hls/live.m3u8"},
-{name_ar:"الإخبارية السعودية",name_en:"Al Ekhbariya",url:"https://live.ekhbariya.tv/hls/live.m3u8"},
-{name_ar:"دبي",name_en:"Dubai TV",url:"https://live.dubaitv.tv/hls/live.m3u8"},
-{name_ar:"أبوظبي",name_en:"Abu Dhabi TV",url:"https://live.abudhabitv.tv/hls/live.m3u8"},
-{name_ar:"الشارقة",name_en:"Sharjah TV",url:"https://live.sharjah.tv/hls/live.m3u8"},
-{name_ar:"الكويت",name_en:"Kuwait TV",url:"https://live.kuwait.tv/hls/live.m3u8"},
-{name_ar:"الأردن",name_en:"Jordan TV",url:"https://live.jordan.tv/hls/live.m3u8"},
-{name_ar:"فلسطين",name_en:"Palestine TV",url:"https://live.palestine.tv/hls/live.m3u8"},
-{name_ar:"العراقية",name_en:"Iraqia TV",url:"https://live.iraqia.tv/hls/live.m3u8"},
-{name_ar:"المغربية",name_en:"Morocco TV",url:"https://live.morocco.tv/hls/live.m3u8"},
-{name_ar:"الجزائرية",name_en:"Algeria TV",url:"https://live.algeria.tv/hls/live.m3u8"},
-{name_ar:"تونس",name_en:"Tunisia TV",url:"https://live.tunisia.tv/hls/live.m3u8"},
-{name_ar:"ليبيا",name_en:"Libya TV",url:"https://live.libya.tv/hls/live.m3u8"},
-{name_ar:"beIN SPORTS 1 - حط رابط اشتراكك",name_en:"beIN SPORTS 1",url:"http://victor.wd.desertcamel.xyz/live/24a4bed44c/879967458d/714597.m3u8"},
-{name_ar:"beIN SPORTS 2 - حط رابط اشتراكك",name_en:"beIN SPORTS 2",url:""},
-{name_ar:"beIN SPORTS 3 - حط رابط اشتراكك",name_en:"beIN SPORTS 3",url:""},
-{name_ar:"beIN SPORTS 4 - حط رابط اشتراكك",name_en:"beIN SPORTS 4",url:""},
-{name_ar:"beIN SPORTS 5 - حط رابط اشتراكك",name_en:"beIN SPORTS 5",url:""},
-{name_ar:"beIN SPORTS 6 - حط رابط اشتراكك",name_en:"beIN SPORTS 6",url:""},
-{name_ar:"beIN SPORTS 7 - حط رابط اشتراكك",name_en:"beIN SPORTS 7",url:""},
-{name_ar:"beIN SPORTS 8 - حط رابط اشتراكك",name_en:"beIN SPORTS 8",url:""},
-{name_ar:"beIN SPORTS 9 - حط رابط اشتراكك",name_en:"beIN SPORTS 9",url:""},
-{name_ar:"beIN SPORTS 10 - حط رابط اشتراكك",name_en:"beIN SPORTS 10",url:""}
-];
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TV LIVE +</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#0a0a0a"/>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
+body{background:#0a0a0a;color:#fff}
+.araby-header{width:100%;display:flex;align-items:center;justify-content:space-between;padding:15px 4%;background:#111;position:sticky;top:0;z-index:100;border-bottom:2px solid #7B2FFF}
+.araby-logo{font-size:28px;font-weight:900}.araby-logo span{color:#00C4FF}
+.araby-nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.araby-nav a{color:#fff;text-decoration:none;font-weight:700;cursor:pointer}
+.araby-btn{background:#7B2FFF;color:#fff;padding:8px 14px;border-radius:20px;border:none;cursor:pointer;font-weight:900}
+.araby-container{padding:30px 4%;max-width:1600px;margin:0 auto;display:none}
+.araby-container.active{display:block}
+.content-layout{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+.player-wrapper{width:100%;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
+.player-wrapper video{width:100%;height:100%;background:#000}
+.list-box{background:#141414;border-radius:12px;padding:15px;max-height:500px;overflow-y:auto}
+.araby-channel{background:#1f1f1f;padding:12px;border-radius:8px;cursor:pointer;font-weight:700;margin-bottom:10px}
+.araby-channel.active{background:#7B2FFF}
+.lock-screen{text-align:center;margin:50px auto;padding:30px;background:#141414;border-radius:15px;max-width:400px;border:2px solid #7B2FFF}
+.lock-screen input{width:80%;padding:12px;margin:15px 0;border:none;border-radius:8px;background:#0a0a0a;color:#fff;text-align:center}
+.lock-screen button{padding:12px 25px;border:none;background:#00C4FF;color:#fff;border-radius:8px;cursor:pointer;font-weight:900}
+.locked-content{display:none}
+@media(max-width:1024px){.content-layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="araby-header"><div class="araby-logo"><span>TV LIVE +</span></div><nav class="araby-nav"><a onclick="show('home')">الرئيسية</a><a onclick="show('live')">بث مباشر</a></nav></div>
+<div class="araby-container active" id="home"><h2>🔥 TV LIVE +</h2><p>كبس بث مباشر فوق</p></div>
+<div class="araby-container" id="live"><h2>📡 البث المباشر</h2><div class="lock-screen" id="live-lock"><h2>🔒 البث المباشر</h2><p>دخل كلمة السر - اتركها فاضية وكبس دخول</p><input id="live-password" placeholder="كلمة السر" type="password"/><br/><button onclick="unlockSection('live')">دخول</button><p id="live-error" style="display:none">كلمة السر غلط!</p></div><div class="locked-content" id="live-content"><div class="content-layout"><div><div class="player-wrapper"><video autoplay controls id="araby-player" playsinline></video></div></div><div class="list-box"><div>📺 القنوات</div><div id="channelsList"></div></div></div></div></div>
+<script>
+const SECRET_PASSWORD = "";
+const channels = [{name_ar:"الجزيرة",name_en:"Al Jazeera",url:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8"},{name_ar:"الجزيرة مباشر",name_en:"Al Jazeera Mubasher",url:"https://live-hls-web-ajm.getaj.net/AJM/index.m3u8"},{name_ar:"فرانس 24 عربي",name_en:"France 24 Arabic",url:"https://live.france24.com/hls/live/2034219-b/FR24_AR_HI_HLS/master.m3u8"},{name_ar:"TRT عربي",name_en:"TRT Arabi",url:"https://tv-trtarabi.medya.trtmobile.com/master.m3u8"},{name_ar:"سكاي نيوز عربية",name_en:"Sky News Arabia",url:"https://stream.skynewsarabia.com/hls/sna.m3u8"},{name_ar:"beIN SPORTS 1",name_en:"beIN SPORTS 1",url:""},{name_ar:"beIN SPORTS 2",name_en:"beIN SPORTS 2",url:""},{name_ar:"beIN SPORTS 3",name_en:"beIN SPORTS 3",url:""},{name_ar:"beIN SPORTS 4",name_en:"beIN SPORTS 4",url:""},{name_ar:"beIN SPORTS 5",name_en:"beIN SPORTS 5",url:""}];
+function show(id){document.querySelectorAll('.araby-container').forEach(c=>c.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function unlockSection(s){const p=document.getElementById(s+'-password').value;if(p===SECRET_PASSWORD){document.getElementById(s+'-lock').style.display='none';document.getElementById(s+'-content').style.display='block';playStream(channels[0].url,0);}else{document.getElementById(s+'-error').style.display='block';}}
+function playWithHls(video,url){if(!url){alert('هاي القناة بدها رابط اشتراك رسمي');return;}if(video.hls){video.hls.destroy();video.hls=null;}if(window.Hls && Hls.isSupported() && url.includes('.m3u8')){const hls=new Hls();video.hls=hls;hls.loadSource(url);hls.attachMedia(video);hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));}else{video.src=url;video.play().catch(()=>{});}}
+function playStream(url,i){const v=document.getElementById('araby-player');document.querySelectorAll('.araby-channel').forEach(c=>c.classList.remove('active'));document.querySelectorAll('.araby-channel')[i].classList.add('active');playWithHls(v,url);}
+const cl=document.getElementById('channelsList');channels.forEach((ch,i)=>{cl.innerHTML+='<div class="araby-channel" onclick="playStream(\''+ch.url+'\','+i+')">'+ch.name_ar+'</div>';});
+</script>
+</body>
+</html>
