@@ -28,7 +28,7 @@ label{font-size:13px;color:#ccc}
 <div class="container">
 <div class="player"><video id="player" controls autoplay playsinline></video></div>
 <div class="box">
-<b>مولد القنوات من اشتراكك:</b><br><small>حط معلومات اشتراكك هون</small>
+<b>مولد القنوات من اشتراكك:</b>
 <label>السيرفر:</label>
 <input type="text" id="host" placeholder="http://...">
 <label>اسم المستخدم:</label>
@@ -36,57 +36,59 @@ label{font-size:13px;color:#ccc}
 <label>كلمة السر:</label>
 <input type="password" id="pass" placeholder="كلمة السر">
 <button class="btn" onclick="loadXtream()">توليد القنوات وتشغيلها</button>
+<p id="status" style="margin-top:10px;color:#aaa"></p>
 </div>
 <input class="search" id="search" placeholder="🔍 دور على قناة..." oninput="doSearch()">
 <div class="grid" id="grid"><p style="padding:20px">حط معلومات اشتراكك فوق 👆</p></div>
 </div>
 <script>
-const PROXY = "https://api.allorigins.win/raw?url=";
-  let allChannels=[];
-function loadXtream(){
+let allChannels=[];
+const PROXIES = ["https://corsproxy.io/?url=", "https://api.allorigins.win/raw?url=", "https://api.codetabs.com/v1/proxy?quest="];
+async function loadXtream(){
   let host = document.getElementById('host').value.trim().replace(/\/$/,'');
   let user = document.getElementById('user').value.trim();
   let pass = document.getElementById('pass').value.trim();
   if(!host || !user || !pass){ alert('عبي السيرفر والاسم وكلمة السر'); return; }
-  let url = host + '/get.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass) + '&type=m3u_plus&output=ts';
-  fetch(PROXY + encodeURIComponent(url)).then(r=>r.text()).then(t=>parseM3U(t)).catch(()=>alert('الـ Proxy ما رد، جرب مرة تانية بعد شوي'));
+  document.getElementById('status').innerText = 'عم جرب اجيب القنوات... استنى شوي';
+  let m3uUrl = host + '/get.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass) + '&type=m3u_plus&output=ts';
+  let apiUrl = host + '/player_api.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass) + '&action=get_live_streams';
+  for(let p of PROXIES){
+    try{
+      let r = await fetch(p + encodeURIComponent(m3uUrl));
+      let t = await r.text();
+      if(t && t.includes('#EXTINF')){ parseM3U(t); return; }
+      let r2 = await fetch(p + encodeURIComponent(apiUrl));
+      let j = await r2.json();
+      if(j && j.length>0){
+        let list = j.map(c=>({name:c.name, url: host + '/live/' + user + '/' + pass + '/' + c.stream_id + '.ts'}));
+        allChannels=list; render(list); play(list[0].url);
+        document.getElementById('status').innerText='تم! '+list.length+' قناة';
+        alert('تم! '+list.length+' قناة'); return;
+      }
+    }catch(e){}
+  }
+  document.getElementById('status').innerText='السيرفر منع كل الـ Proxy';
+  alert('السيرفر منع كل الـ Proxy، لازم نعمل Proxy خاص فيك، قلّي وبعملك ياه');
 }
 function parseM3U(text){
-  let lines = text.split('\n'); let list = [];
-  for(let i=0;i<lines.length;i++){
-    if(lines[i].startsWith('#EXTINF')){
-      let name = lines[i].split(',').pop().trim();
-      let url = (lines[i+1]||'').trim();
-      if(url && !url.startsWith('#')) list.push({name:name, url:url});
-    }
-  }
-  if(list.length==0){ alert('ما لقيت قنوات، تأكد من المعلومات'); return; }
-  allChannels = list;
-  render(list); play(list[0].url);
-  alert('تم! طلع عندك ' + list.length + ' قناة');
+  let lines=text.split('\n'); let list=[];
+  for(let i=0;i<lines.length;i++){ if(lines[i].startsWith('#EXTINF')){ let name=lines[i].split(',').pop().trim(); let url=(lines[i+1]||'').trim(); if(url && !url.startsWith('#')) list.push({name:name,url:url}); } }
+  if(list.length==0){ alert('ما لقيت قنوات'); return; }
+  allChannels=list; render(list); play(list[0].url);
+  document.getElementById('status').innerText='تم! '+list.length+' قناة';
+  alert('تم! '+list.length+' قناة');
 }
 function render(list){
-  let g = document.getElementById('grid'); g.innerHTML='';
-  list.forEach(ch=>{ g.innerHTML += '<div class="card" onclick="playCh(this)" data-url="'+ch.url+'">📺<br>'+ch.name+'</div>'; });
-  document.querySelectorAll('.card').forEach(c=>{ c.addEventListener('click', ()=>play(c.dataset.url)); });
+  let g=document.getElementById('grid'); g.innerHTML='';
+  list.forEach(ch=>{ let d=document.createElement('div'); d.className='card'; d.innerHTML='📺<br>'+ch.name; d.onclick=()=>play(ch.url); g.appendChild(d); });
 }
-function doSearch(){
-  let q = document.getElementById('search').value.toLowerCase();
-  render(allChannels.filter(c=>c.name.toLowerCase().includes(q)));
-}
+function doSearch(){ let q=document.getElementById('search').value.toLowerCase(); render(allChannels.filter(c=>c.name.toLowerCase().includes(q))); }
 function play(url){
-  if(!url) return;
-  let v = document.getElementById('player');
-  let finalUrl = url;
-  if(url.startsWith('http://')) finalUrl = PROXY + encodeURIComponent(url);
-  if(window.Hls && Hls.isSupported() && finalUrl.includes('.m3u8')){
-    if(v.hls) v.hls.destroy();
-    let hls = new Hls(); v.hls = hls;
-    hls.loadSource(finalUrl); hls.attachMedia(v);
-    hls.on(Hls.Events.MANIFEST_PARSED, ()=>v.play().catch(()=>{}));
-  } else { v.src = finalUrl; v.play().catch(()=>{}); }
+  if(!url) return; let v=document.getElementById('player'); let finalUrl=url;
+  if(url.startsWith('http://')) finalUrl = PROXIES[0] + encodeURIComponent(url);
+  if(window.Hls && Hls.isSupported() && finalUrl.includes('.m3u8')){ if(v.hls) v.hls.destroy(); let hls=new Hls(); v.hls=hls; hls.loadSource(finalUrl); hls.attachMedia(v); hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>{})); }
+  else { v.src=finalUrl; v.play().catch(()=>{}); }
 }
-function playCh(el){ play(el.dataset.url); }
 </script>
 </body>
 </html>
