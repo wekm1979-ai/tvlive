@@ -20,6 +20,7 @@ body{background:#0a0a0a;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .card{background:#1a1a1a;border-radius:12px;padding:15px;text-align:center;cursor:pointer;font-weight:800}
 .card:hover{background:#7B2FFF}
+label{font-size:13px;color:#ccc}
 </style>
 </head>
 <body>
@@ -27,33 +28,47 @@ body{background:#0a0a0a;color:#fff}
 <div class="container">
 <div class="player"><video id="player" controls autoplay playsinline></video></div>
 <div class="box">
-<b>مولد القنوات IPTV:</b><br>
-<small>اختار ملف playlist.m3u اللي بيشتغل عندك بـ VLC</small>
+<b>مولد القنوات من اشتراكك:</b><br><small>حط معلومات اشتراكك هون، وبتولد القنوات لحالها</small>
+<label>رابط السيرفر / Host:</label>
+<input type="text" id="host" placeholder="مثال: http://example.com:8080">
+<label>اسم المستخدم / Username:</label>
+<input type="text" id="user" placeholder="اسم المستخدم">
+<label>كلمة السر / Password:</label>
+<input type="password" id="pass" placeholder="كلمة السر">
+<button class="btn" onclick="loadXtream()">توليد القنوات وتشغيلها</button>
+<hr style="margin:15px 0;border-color:#333">
+<small>أو اختار ملف playlist.m3u:</small>
 <input type="file" id="fileInput" accept=".m3u,.m3u8,.txt">
-<input type="text" id="urlInput" placeholder="أو حط رابط القائمة هون">
-<button class="btn" onclick="loadFromUrl()">تحميل القنوات من الرابط</button>
 </div>
 <input class="search" id="search" placeholder="🔍 دور على قناة..." oninput="doSearch()">
-<div class="grid" id="grid"><p style="padding:20px">لسا ما في قنوات، اختار ملف القائمة فوق 👆</p></div>
+<div class="grid" id="grid"><p style="padding:20px">لسا ما في قنوات، حط معلومات اشتراكك فوق 👆</p></div>
 </div>
 <script>
 let allChannels=[];
 let saved = localStorage.getItem('my_channels');
-if(saved){ allChannels = JSON.parse(saved); render(allChannels); if(allChannels[0]) play(allChannels[0].url); }
+if(saved){ allChannels = JSON.parse(saved); render(allChannels); }
+let savedLogin = JSON.parse(localStorage.getItem('my_login')||'{}');
+if(savedLogin.host) document.getElementById('host').value = savedLogin.host;
+if(savedLogin.user) document.getElementById('user').value = savedLogin.user;
+if(savedLogin.pass) document.getElementById('pass').value = savedLogin.pass;
+
 document.getElementById('fileInput').addEventListener('change', function(e){
   let file = e.target.files[0];
   let reader = new FileReader();
   reader.onload = function(){ parseM3U(reader.result); };
   reader.readAsText(file);
 });
-function loadFromUrl(){
-  let url = document.getElementById('urlInput').value.trim();
-  if(!url){ alert('حط الرابط أول'); return; }
-  fetch(url).then(r=>r.text()).then(t=>parseM3U(t)).catch(()=>alert('الرابط محمي، استخدم طريقة رفع الملف، هي بتشتغل دايما.'));
+function loadXtream(){
+  let host = document.getElementById('host').value.trim().replace(/\/$/,'');
+  let user = document.getElementById('user').value.trim();
+  let pass = document.getElementById('pass').value.trim();
+  if(!host || !user || !pass){ alert('عبي السيرفر والاسم وكلمة السر'); return; }
+  localStorage.setItem('my_login', JSON.stringify({host,user,pass}));
+  let url = host + '/get.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass) + '&type=m3u_plus&output=ts';
+  fetch(url).then(r=>r.text()).then(t=>parseM3U(t)).catch(()=>alert('السيرفر منع المتصفح، جرب تنزل ملف m3u من موقع الاشتراك وارفعو بالملف فوق، هي بتشتغل دايما.'));
 }
 function parseM3U(text){
-  let lines = text.split('\n');
-  let list = [];
+  let lines = text.split('\n'); let list = [];
   for(let i=0;i<lines.length;i++){
     if(lines[i].startsWith('#EXTINF')){
       let name = lines[i].split(',').pop().trim();
@@ -61,7 +76,7 @@ function parseM3U(text){
       if(url && !url.startsWith('#')) list.push({name:name, url:url});
     }
   }
-  if(list.length==0){ alert('ما لقيت قنوات، تأكد انو ملف m3u صحيح'); return; }
+  if(list.length==0){ alert('ما لقيت قنوات، تأكد من السيرفر والاسم وكلمة السر'); return; }
   allChannels = list;
   localStorage.setItem('my_channels', JSON.stringify(list));
   render(list); play(list[0].url);
