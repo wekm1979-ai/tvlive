@@ -28,44 +28,28 @@ label{font-size:13px;color:#ccc}
 <div class="container">
 <div class="player"><video id="player" controls autoplay playsinline></video></div>
 <div class="box">
-<b>مولد القنوات من اشتراكك:</b><br><small>حط معلومات اشتراكك هون، وبتولد القنوات لحالها</small>
-<label>رابط السيرفر / Host:</label>
-<input type="text" id="host" placeholder="مثال: http://example.com:8080">
-<label>اسم المستخدم / Username:</label>
+<b>مولد القنوات من اشتراكك:</b><br><small>حط معلومات اشتراكك هون</small>
+<label>السيرفر:</label>
+<input type="text" id="host" placeholder="http://...">
+<label>اسم المستخدم:</label>
 <input type="text" id="user" placeholder="اسم المستخدم">
-<label>كلمة السر / Password:</label>
+<label>كلمة السر:</label>
 <input type="password" id="pass" placeholder="كلمة السر">
 <button class="btn" onclick="loadXtream()">توليد القنوات وتشغيلها</button>
-<hr style="margin:15px 0;border-color:#333">
-<small>أو اختار ملف playlist.m3u:</small>
-<input type="file" id="fileInput" accept=".m3u,.m3u8,.txt">
 </div>
 <input class="search" id="search" placeholder="🔍 دور على قناة..." oninput="doSearch()">
-<div class="grid" id="grid"><p style="padding:20px">لسا ما في قنوات، حط معلومات اشتراكك فوق 👆</p></div>
+<div class="grid" id="grid"><p style="padding:20px">حط معلومات اشتراكك فوق 👆</p></div>
 </div>
 <script>
+const PROXY = "https://corsproxy.io/?url=";
 let allChannels=[];
-let saved = localStorage.getItem('my_channels');
-if(saved){ allChannels = JSON.parse(saved); render(allChannels); }
-let savedLogin = JSON.parse(localStorage.getItem('my_login')||'{}');
-if(savedLogin.host) document.getElementById('host').value = savedLogin.host;
-if(savedLogin.user) document.getElementById('user').value = savedLogin.user;
-if(savedLogin.pass) document.getElementById('pass').value = savedLogin.pass;
-
-document.getElementById('fileInput').addEventListener('change', function(e){
-  let file = e.target.files[0];
-  let reader = new FileReader();
-  reader.onload = function(){ parseM3U(reader.result); };
-  reader.readAsText(file);
-});
 function loadXtream(){
   let host = document.getElementById('host').value.trim().replace(/\/$/,'');
   let user = document.getElementById('user').value.trim();
   let pass = document.getElementById('pass').value.trim();
   if(!host || !user || !pass){ alert('عبي السيرفر والاسم وكلمة السر'); return; }
-  localStorage.setItem('my_login', JSON.stringify({host,user,pass}));
   let url = host + '/get.php?username=' + encodeURIComponent(user) + '&password=' + encodeURIComponent(pass) + '&type=m3u_plus&output=ts';
-  fetch(url).then(r=>r.text()).then(t=>parseM3U(t)).catch(()=>alert('السيرفر منع المتصفح، جرب تنزل ملف m3u من موقع الاشتراك وارفعو بالملف فوق، هي بتشتغل دايما.'));
+  fetch(PROXY + encodeURIComponent(url)).then(r=>r.text()).then(t=>parseM3U(t)).catch(()=>alert('الـ Proxy ما رد، جرب مرة تانية بعد شوي'));
 }
 function parseM3U(text){
   let lines = text.split('\n'); let list = [];
@@ -76,15 +60,15 @@ function parseM3U(text){
       if(url && !url.startsWith('#')) list.push({name:name, url:url});
     }
   }
-  if(list.length==0){ alert('ما لقيت قنوات، تأكد من السيرفر والاسم وكلمة السر'); return; }
+  if(list.length==0){ alert('ما لقيت قنوات، تأكد من المعلومات'); return; }
   allChannels = list;
-  localStorage.setItem('my_channels', JSON.stringify(list));
   render(list); play(list[0].url);
   alert('تم! طلع عندك ' + list.length + ' قناة');
 }
 function render(list){
   let g = document.getElementById('grid'); g.innerHTML='';
-  list.forEach(ch=>{ g.innerHTML += '<div class="card" onclick="play(\''+ch.url.replace(/'/g,"")+'\')">📺<br>'+ch.name+'</div>'; });
+  list.forEach(ch=>{ g.innerHTML += '<div class="card" onclick="playCh(this)" data-url="'+ch.url+'">📺<br>'+ch.name+'</div>'; });
+  document.querySelectorAll('.card').forEach(c=>{ c.addEventListener('click', ()=>play(c.dataset.url)); });
 }
 function doSearch(){
   let q = document.getElementById('search').value.toLowerCase();
@@ -93,13 +77,16 @@ function doSearch(){
 function play(url){
   if(!url) return;
   let v = document.getElementById('player');
-  if(window.Hls && Hls.isSupported() && url.includes('.m3u8')){
+  let finalUrl = url;
+  if(url.startsWith('http://')) finalUrl = PROXY + encodeURIComponent(url);
+  if(window.Hls && Hls.isSupported() && finalUrl.includes('.m3u8')){
     if(v.hls) v.hls.destroy();
     let hls = new Hls(); v.hls = hls;
-    hls.loadSource(url); hls.attachMedia(v);
+    hls.loadSource(finalUrl); hls.attachMedia(v);
     hls.on(Hls.Events.MANIFEST_PARSED, ()=>v.play().catch(()=>{}));
-  } else { v.src = url; v.play().catch(()=>{}); }
+  } else { v.src = finalUrl; v.play().catch(()=>{}); }
 }
+function playCh(el){ play(el.dataset.url); }
 </script>
 </body>
 </html>
